@@ -12,7 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from platformio.managers.platform import PlatformBase
+try:
+    # PlatformIO 6+
+    from platformio.public import PlatformBase
+except ImportError:
+    # PlatformIO 5
+    from platformio.managers.platform import PlatformBase
 
 class Hc32f46xPlatform(PlatformBase):
     def configure_default_packages(self, variables, targets):

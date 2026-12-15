@@ -75,7 +75,7 @@ if not env.get("PIOFRAMEWORK"):
 target_elf = None
 if "nobuild" in COMMAND_LINE_TARGETS:
     target_elf = join("$BUILD_DIR", "${PROGNAME}.elf")
-    target_firm = join("$BUILD_DIR", "${PROGNAME}.hex")
+    target_firm = join("$BUILD_DIR", "${PROGNAME}.bin")
 else:
     target_elf = env.BuildProgram()
     target_firm = env.ElfToBin(join("$BUILD_DIR", "${PROGNAME}"), target_elf)
@@ -117,26 +117,35 @@ if upload_protocol in debug_tools:
         offset_address = int(offset_address, 16) if offset_address.startswith("0x") else int(offset_address)
 
     maximum_size = board.get("upload.maximum_size", 262144)
+    if isinstance(maximum_size, str):
+        maximum_size = int(maximum_size, 0)
 
     assert isinstance(offset_address, int)
     assert isinstance(maximum_size, int)
 
-    # if maximum_size is > 256K, pyocd_target should be 'hc32f460xe'
+    # the framework build script rewrites upload.maximum_size to the usable
+    # size (flash end - offset), so the image ends at offset + maximum_size.
+    # choose the pyOCD target from that end address, not from the usable size:
+    # an image linked at 0x6000 with 240K usable still needs the 512K target.
+    # if the flash end is > 256K, pyocd_target should be 'hc32f460xe'
     # for <= 256K, pyocd_target should be 'hc32f460xc'
     # above 512K, there is no target available
-    if maximum_size > (512 * 1024):
+    flash_end = offset_address + maximum_size
+    if flash_end > (512 * 1024):
         # flash size > 512K
-        raise ValueError(f"Flash size {maximum_size} is too large for any HC32F460 target!")
-    elif maximum_size > (256 * 1024):
+        raise ValueError(f"Flash end 0x{flash_end:x} is beyond the end of any HC32F460 target!")
+    elif flash_end > (256 * 1024):
         # 256K < flash size <= 512K
         expected_pyocd_target = "hc32f460xe"
     else:
         # flash size <= 256K
         expected_pyocd_target = "hc32f460xc"
 
-    if pyocd_target != expected_pyocd_target:
+    # only ever upgrade xc -> xe: the 512K target also covers 256K images, so
+    # an explicit 'hc32f460xe' (e.g. for a 512K part) is kept as configured.
+    if pyocd_target != expected_pyocd_target and not (pyocd_target == "hc32f460xe" and expected_pyocd_target == "hc32f460xc"):
         sys.stderr.write(
-            f"Warning: pyOCD target '{pyocd_target}' is not expected for {maximum_size} flash size. Updating to '{expected_pyocd_target}'\n"
+            f"Warning: pyOCD target '{pyocd_target}' does not cover flash up to 0x{flash_end:x}. Updating to '{expected_pyocd_target}'\n"
         )
         pyocd_target = expected_pyocd_target
     

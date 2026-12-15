@@ -1,13 +1,13 @@
 {
   "name": "hc32f46x",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "title": "HC32F46X",
   "description": "HC32F46x",
   "homepage": "",
   "license": "Apache-2.0",
   "keywords": ["dev-platform", "ARM", "Cortex-M", "HC32"],
   "engines": {
-    "platformio": "^5"
+    "platformio": ">=5"
   },
   "repository": {
     "type": "git",
