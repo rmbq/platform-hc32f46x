@@ -1,6 +1,6 @@
 {
   "name": "hc32f46x",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "title": "HC32F46X",
   "description": "HC32F46x",
   "homepage": "",
@@ -43,11 +43,13 @@
     },
     "framework-arduino-hc32f46x": {
       "type": "framework",
+      "optional": true,
       "version": "https://github.com/shadow578/framework-arduino-hc32f46x.git"
     },
     "framework-hc32f46x-ddl": {
       "type": "framework",
-      "version": "https://github.com/shadow578/framework-hc32f46x-ddl.git"
+      "optional": true,
+      "version": "https://github.com/rmbq/framework-hc32f46x-ddl.git"
     }
   }
 }
